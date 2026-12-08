@@ -25,7 +25,7 @@ else opt "no Gemini API key" 'only needed for drawings when the Flow MCP is not 
 MDIR="${TD_SHORTS_MUSIC:-$HOME/.config/td-shorts/music}"; [ -d "$MDIR" ] || MDIR="$HOME/Downloads/EN113_OBSIDIAN _ Trailer Tension (All main versions)"
 NM=$(ls "$MDIR" 2>/dev/null | grep -ciE '\.(mp3|wav|m4a|aiff?|flac)$')
 if [ "$NM" -gt 0 ]; then ok "music folder ($NM tracks in $MDIR)"
-else no "music (the OBSIDIAN album, licensed, not in this repo)" "see MUSIC.md: copy the tracks into ~/.config/td-shorts/music"; fi
+else no "music (the OBSIDIAN album, licensed, not in this repo)" "see MUSIC.md: download the Drive folder into ~/.config/td-shorts/music"; fi
 F="$(system_profiler SPFontsDataType 2>/dev/null)"
 echo "$F" | grep -qi "Tablet Gothic Narrow" && ok "font: Tablet Gothic Narrow" || no "font: Tablet Gothic Narrow (captions and boards fall back to Inter Tight without it)" "activate it in Adobe Fonts (fonts.adobe.com)"
 echo "$F" | grep -qi "Abril Text" && ok "font: Abril Text" || no "font: Abril Text (serif lines fall back to Instrument Serif without it)" "activate it in Adobe Fonts (fonts.adobe.com)"
