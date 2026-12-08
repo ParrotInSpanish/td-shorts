@@ -30,8 +30,15 @@ for slug in sys.argv[2:]:
 
 def one(l):
     slug, name, fr = l
-    r = subprocess.run(["npx", "remotion", "still", "src/index.ts", "edit-" + slug, os.path.join(OUT, name + ".png"), "--frame", str(fr), "--log", "error"], cwd=E, capture_output=True, text=True)
-    if r.returncode: print("FAIL", name, r.stderr[-200:])
+    cmd = ["npx", "remotion", "still", "src/index.ts", "edit-" + slug, os.path.join(OUT, name + ".png"), "--frame", str(fr), "--log", "error"]
+    for attempt in (1, 2):     # a still can hang at 0% CPU when several start at once (2026-12-08): stop it and try once more
+        try:
+            r = subprocess.run(cmd, cwd=E, capture_output=True, text=True, timeout=150)
+            if r.returncode == 0: return
+            err = r.stderr[-200:]
+        except subprocess.TimeoutExpired:
+            err = "timed out after 150 s"
+    print("FAIL", name, err)
 
 
 with ThreadPoolExecutor(3) as ex: list(ex.map(one, lines))
