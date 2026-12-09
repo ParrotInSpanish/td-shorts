@@ -67,7 +67,7 @@ export type BubblesCutaway = {type: 'bubbles'; start: number; end: number; items
 export type BannerCard = {type: 'banner'; start: number; end: number; lead: string; word: string; at?: number; deco?: Deco};
 // cutout PNG (edit-folder path) flying in; `word` + `letterIndex` puts the image inside the word in place of a letter
 // blend 'multiply' = an ink drawing on white: the white drops out and the ink sits on the paper; size = fraction of the frame width
-export type ObjectCutaway = {type: 'object'; start: number; end: number; src: string; motion?: 'rise' | 'drop' | 'spin'; word?: string; letterIndex?: number; halftone?: boolean; deco?: Deco; blend?: 'multiply'; size?: number; wordAt?: number};
+export type ObjectCutaway = {type: 'object'; start: number; end: number; src: string; motion?: 'rise' | 'drop' | 'spin'; word?: string; letterIndex?: number; halftone?: boolean; deco?: Deco; blend?: 'multiply'; size?: number; wordAt?: number; reveal?: number; centerY?: number};
 // the spoken line set as type: each line appears at `at` (absolute seconds); big / accent = heavy caps, serif = italic accent face, small = tracked label
 export type QuoteCutaway = {type: 'quote'; start: number; end: number; lines: {text: string; role: 'big' | 'accent' | 'danger' | 'serif' | 'small'; at: number; fx?: 'sway'}[]; align?: 'left' | 'center'; deco?: Deco};
 
@@ -102,6 +102,7 @@ export type Overlay = {src: string; start: number; end: number; width?: number; 
 export type Credit = {text: string; start: number; end: number};
 
 export type Edl = {
+  rasterSpans?: {start: number; end: number; amount: number}[]; // scanlines over graphics too (the td-vod logo board)
   overlays?: Overlay[];
   credits?: Credit[];
   version: 1;
@@ -122,6 +123,7 @@ export type Edl = {
   onTwos?: boolean; // graphics hold each pose for 2 frames (default true)
   crt?: number; // phosphor CRT look on graphics: 0 off, 1 default, ~1.5 heavy
   animSlow?: number; // animation speed factor: 1 = original snap, 1.6 default, higher = slower
+  audioMixMusicOnly?: boolean; // audioMix holds music only (no earshot): the built-in synth SFX play as well
   audioMix?: string; // music + earshot effects stem (scripts/sound.py); replaces the built-in synth SFX
   font?: 'inter' | 'tablet'; // 'tablet' = Tablet Gothic (Adobe Fonts, installed on this Mac) at role-based widths and weights
   footageGrade?: string; // CSS filter on the footage; overrides palette.grade ('' = none, e.g. when the grade is baked into the video)

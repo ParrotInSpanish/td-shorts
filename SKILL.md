@@ -28,7 +28,8 @@ First use on a Mac: `bash ~/.claude/skills/td-shorts/scripts/setup.sh`, then fix
 
 1. **Never picture Christ, the cross or anything like it** (figure, silhouette, hand, halo, crucifix, cross shapes,
    steeples). Scenes may run while he speaks about Christ; they show something else. `safe_text()` rejects such words
-   in drawing names and prompts; still look at every drawing, including for accidental cross shapes.
+   in drawing names and prompts; still look at every drawing. Only a deliberate cross is out: accidental cross-like
+   shapes (window panes, crossed shadows) are fine (the user, 2026-12-08).
 2. **No nudity, sexualized content or beatings** in any b-roll. Look at the frames of every outside clip you place,
    not just a description of it, and pass known bad ranges as `exclude=[(a, b)]`. Never land a clip on sexual words.
 3. **Under about 30% talking head** (`save()` prints the share; target 15-32%). Fill the rest with connected boards,
@@ -160,6 +161,37 @@ First use on a Mac: `bash ~/.claude/skills/td-shorts/scripts/setup.sh`, then fix
   PlayStation 5 DualSense; a car is a Ferrari Testarossa.
 - **Music:** the album "OBSIDIAN - Trailer Tension" (Universal Production Music EN113), licensed, not in this repo:
   see `MUSIC.md`.
+
+## 16:9 (the td-vod intro)
+
+The td-vod skill opens each VOD with a 60 s intro in this look at 16:9 (Lucas, 2026-12-08). Same steps, with:
+- `prep.py WORK --aspect 16:9` (or `TD_ASPECT=16:9`): 1920x1080 edits, clips in `WORK/wide/`. The host box keeps the
+  show's own layout (beside the article or the guest), played clips are enlarged to full frame, the lower third is hidden.
+- `TD_ASPECT=16:9 render.sh WORK`. `mkstills.py` makes a landscape sheet on its own.
+- At 16:9 the captions sit in the lower third and a source credit sits top left. `footage_window` is not needed (the
+  episode's picture is already 16:9). Boards, quotes, lists and ink drawings lay out on the wider sheet as they are.
+- Clip names `intro-<short-title>`, so they never share an edit folder with a vertical clip of the same episode.
+- End the board script with `x.endcard()` before `done()`: 4 s after the last word on a paper board with the red line,
+  the Trumpet Daily wordmark (`assets/td-wordmark.png`, kept in its own colours, 72% of the width, centred) brushed
+  on over about 2 s, with faint scanlines (raster 0.3) over the whole board (Lucas, 2026-12-08).
+- 16:9 edits get a much lighter vignette (0.12) and bottom fade than the vertical clips (Lucas, 2026-12-08).
+
+## The Life and Teachings look (`TD_LOOK=teachings`)
+
+For Life and Teachings talks, export `TD_LOOK=teachings` before `prep.py`, every board script and `render.sh`. It follows
+the Life and Teachings short-clip style guide v1.1 (PCG brand); the Art Department approves brand decisions.
+
+- **Palette `teachings`:** Paper Gold #F2E187 (pulp texture), Deep Blue #03658C for type and ink on paper, Accent Blue
+  #0388A6 for the line and key phrases, Linen #F1ECE5 on Accent Blue, Caption Gold #E8C124 for the accent word over the
+  speaker (underlined), white running captions, Warning Red #AE1A1F for a line that names evil (rare). Teal is retired.
+- **Grade:** light and natural (no ember-noir, no blue desaturation); the dark bottom fade stays.
+- **Drawings:** the same brush-ink style, set in Deep Blue on the paper.
+- **Clips:** at most 5 per talk, 90 s or less with the hook; speaker on camera 30-40% (`save()` targets that).
+- **Sound:** a very quiet click per caption word, one click per big line on paper, a medium whoosh on the big changes.
+  No pops, hits, stingers or risers. Mastered to -14 LUFS.
+- **Music:** classical or neoclassical, reverent with forward motion, a different track per clip matched to its subject
+  (warning, lament, hope); never a slow drone, never upbeat. Use the Universal Production Music album LTMP124 (on the
+  user's Google Drive in "KOD VODs music"), not OBSIDIAN: copy it to `WORK/music/` and pass the file as `track=`.
 
 ## The GTA 6 campaign extras
 

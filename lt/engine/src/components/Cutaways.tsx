@@ -324,13 +324,14 @@ export const Stat: React.FC<{c: StatCard; palette: Palette}> = ({c, palette}) =>
 export const CreditTag: React.FC<{c: Credit; at: number}> = ({c, at}) => {
   // fades only where the credit begins or ends for real (not at a hard cut between two pieces of the same report)
   const frame = useCurrentFrame();
-  const {fps, height} = useVideoConfig();
+  const {fps, height, width} = useVideoConfig();
+  const wide = width > height; // 16:9 (td-vod intro): top-left like a news bug, clear of the lower-third captions
   const dur = Math.round((c.end - c.start) * fps);
   const a = at === 0 ? 1 : interpolate(frame, [0, 4], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const out = interpolate(frame, [dur - 4, dur], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
-      <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.905, display: 'flex', justifyContent: 'center', opacity: Math.min(a, out)}}>
+      <div style={{position: 'absolute', left: wide ? 56 : 0, right: 0, top: height * (wide ? 0.055 : 0.905), display: 'flex', justifyContent: wide ? 'flex-start' : 'center', opacity: Math.min(a, out)}}>
         <div style={{background: 'rgba(12,10,10,0.72)', border: '1.5px solid rgba(255,255,255,0.22)', borderRadius: 10, padding: '10px 22px 9px', color: '#F2ECE0', fontFamily: SANS, fontSize: 34, lineHeight: 1, whiteSpace: 'nowrap', ...type('label')}}>
           {c.text}
         </div>

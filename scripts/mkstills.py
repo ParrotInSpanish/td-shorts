@@ -44,7 +44,9 @@ def one(l):
 with ThreadPoolExecutor(3) as ex: list(ex.map(one, lines))
 for slug in sys.argv[2:]:
     fs = sorted(f for f in os.listdir(OUT) if f.startswith(slug + "-") and f.endswith(".png"))
-    w, h = 270, 480; cols = 8; rows = (len(fs) + cols - 1) // cols
+    e = json.load(open(f"{EDITS}/{slug}/edl.json"))
+    w, h, cols = (270, 480, 8) if e.get("height", 1920) > e.get("width", 1080) else (480, 270, 5)   # 9:16 or the 16:9 intro
+    rows = (len(fs) + cols - 1) // cols
     sh = Image.new("RGB", (w * cols, (h + 20) * max(1, rows)), "white"); dr = ImageDraw.Draw(sh)
     for i, f in enumerate(fs):
         im = Image.open(os.path.join(OUT, f)).convert("RGB").resize((w, h)); x, y = (i % cols) * w, (i // cols) * (h + 20)

@@ -109,6 +109,11 @@ export const DopeEdit: React.FC<DopeEditProps> = ({slug, edl}) => {
           <OverlayImg o={o} base={base} />
         </Sequence>
       ))}
+      {(edl.rasterSpans ?? []).map((r, i) => (
+        <Sequence key={`ra${i}`} {...seq(r.start, r.end)} layout="absolute-fill">
+          <FootageLook raster={r.amount} />
+        </Sequence>
+      ))}
       {/* captions sit on top, clean: no screen flicker, no scanlines, no grain crawling over them (they shook) */}
       <AbsoluteFill style={{pointerEvents: 'none'}}>
         <Captions groups={edl.captions} palette={palette} hidden={hideCaptions} />
@@ -119,7 +124,8 @@ export const DopeEdit: React.FC<DopeEditProps> = ({slug, edl}) => {
         </Sequence>
       ))}
       {edl.voiceTrack && <Audio src={staticFile(`${base}/${edl.voiceTrack}`)} />}
-      {edl.audioMix ? <Audio src={staticFile(`${base}/${edl.audioMix}`)} /> : edl.sound === 'kod' ? null : <Sfx edl={edl} />}
+      {edl.audioMix && <Audio src={staticFile(`${base}/${edl.audioMix}`)} />}
+      {(!edl.audioMix || edl.audioMixMusicOnly) && edl.sound !== 'kod' && <Sfx edl={edl} />}
       {edl.sound === 'kod' && <KodSound edl={edl} boards={boards} />}
     </AbsoluteFill>
   );

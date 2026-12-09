@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Prep the cut clips of one episode for the crimson vertical look.
 
-  python3 -I prep.py WORK [name ...] [--no-boxed] [--no-lower-third] [--host w:h:x:y] [--montage w:h:x:y]
+  python3 -I prep.py WORK [name ...] [--aspect 16:9] [--no-boxed] [--no-lower-third] [--host w:h:x:y] [--montage w:h:x:y]
+
+--aspect 16:9 makes a landscape 1920x1080 edit in the same look (the td-vod intro): the host box keeps the show's own
+layout (nothing to fit into a narrow crop), the rest is the same. Also set by TD_ASPECT=16:9.
 
 For each WORK/clips/<name>.mp4 (all of them when no name is given):
   1. find where the show is in a boxed layout: the host in a small box beside a panel ("host"), or a news montage /
@@ -20,12 +23,14 @@ there is no bar. Look at a frame of each layout before trusting it on a new seas
 import argparse, glob, json, os, subprocess, sys
 ap = argparse.ArgumentParser(); ap.add_argument("work"); ap.add_argument("names", nargs="*")
 ap.add_argument("--no-boxed", action="store_true"); ap.add_argument("--no-lower-third", action="store_true")
+ap.add_argument("--aspect", default=os.environ.get("TD_ASPECT", "9:16"), choices=["9:16", "16:9"])
 ap.add_argument("--host", default="472:704:92:154"); ap.add_argument("--montage", default="1468:826:224:58")
 a = ap.parse_args()
 WORK = os.path.abspath(os.path.expanduser(a.work)); os.environ["TD_SHORTS_WORK"] = WORK
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from td_common import SKILL, LT, EDITS, GRADE, slug_of  # noqa: E402
-OUT = os.path.join(WORK, "vertical"); os.makedirs(OUT, exist_ok=True)
+from td_common import SKILL, LT, EDITS, GRADE, slug_of, LOOK_NAME, TEACHINGS  # noqa: E402
+WIDE = a.aspect == "16:9"
+OUT = os.path.join(WORK, "wide" if WIDE else "vertical"); os.makedirs(OUT, exist_ok=True)
 
 
 def classify(f):
@@ -57,6 +62,7 @@ def classify(f):
 def prep(name):
     src = os.path.join(WORK, "clips", name + ".mp4"); dst = os.path.join(OUT, name + ".mp4")
     spans = [] if a.no_boxed else classify(src)
+    if WIDE: spans = [sp for sp in spans if sp[0] == "montage"]   # 16:9: the host box stays in the show's own layout
     en = lambda kind: "+".join(f"between(t,{s},{e})" for k, s, e in spans if k == kind)
     fc = "[0:v]scale=1920:1080,setsar=1,split=3[x][h][m];"
     fc += "[x]null[base];" if a.no_lower_third else "[x]split[xa][xb];[xb]crop=1920:26:0:862,scale=1920:218:flags=bilinear,gblur=sigma=14[xc];[xa][xc]overlay=0:862[base];"
@@ -65,13 +71,13 @@ def prep(name):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", fc, "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-c:a", "copy", dst], check=True)
     for ext in (".hook.json", ".joins.json"):
         if os.path.exists(src[:-4] + ext): subprocess.run(["cp", src[:-4] + ext, dst[:-4] + ext], check=True)
-    r = subprocess.run([os.path.join(LT, "scripts/lifeandteachings.sh"), dst, "--plan-only", "--palette", "crimson", "--no-music"], capture_output=True, text=True)
+    r = subprocess.run([os.path.join(LT, "scripts/lifeandteachings.sh"), dst, "--plan-only", "--palette", LOOK_NAME, "--no-music", "--aspect", a.aspect], capture_output=True, text=True)
     print(name, "|", [l for l in r.stdout.splitlines() if l.startswith(("edl:", "facetrack:"))], r.stderr[-300:] if r.returncode else "")
     slug = slug_of(name); E = os.path.join(EDITS, slug)
     if not os.path.exists(E + "/edl.json"): sys.exit(f"prep failed for {name}: no edl.json in {E}\n{r.stdout[-600:]}\n{r.stderr[-600:]}")
     if "faceTrack" not in json.load(open(E + "/edl.json")): print("  ! no face track in the edl: the crop will not follow the host (run lt/scripts/facetrack.py on the edit folder)")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", E + "/video.mp4", "-i", os.path.join(SKILL, "assets/bottom-fade.png"), "-filter_complex",
-                    f"[0:v]huesaturation=colors=b+c:saturation=-0.7:strength=1.4,{GRADE}[g];[g][1:v]overlay=0:0,format=yuv420p",
+                    "[0:v]" + ("" if TEACHINGS else "huesaturation=colors=b+c:saturation=-0.7:strength=1.4,") + f"{GRADE}[g];[1:v]format=rgba,colorchannelmixer=aa={0.45 if WIDE else 1}[f];[g][f]overlay=0:0,format=yuv420p",
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-c:a", "copy", "-movflags", "+faststart", E + "/video.graded.mp4"], check=True)
     print("  edit folder:", E)
     return spans

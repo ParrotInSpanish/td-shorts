@@ -38,8 +38,16 @@ from edl_tools import Edit, norm, safe_text  # noqa: E402
 from PIL import Image, ImageOps, ImageChops, ImageDraw  # noqa: E402
 
 WORK = os.environ.get("TD_SHORTS_WORK") or os.path.dirname(os.path.dirname(os.path.abspath(sys.argv[0] or ".")))
-GRADE = open(os.path.join(SKILL, "assets/ember-noir.filter")).read().strip()
-INK = (38, 32, 32, 255)   # near-black warm ink on the crimson palette's paper
+# TD_LOOK=teachings switches to the Life and Teachings short-clip style guide v1.1: teachings palette (blue on gold),
+# Deep Blue ink, a light natural grade instead of ember-noir, speaker on camera 30-40%. Default: the crimson TD look.
+LOOK_NAME = os.environ.get("TD_LOOK", "crimson")
+TEACHINGS = LOOK_NAME == "teachings"
+if TEACHINGS:
+    GRADE = "eq=contrast=1.04:saturation=0.97"
+    INK = (3, 101, 140, 255)   # Deep Blue #03658C on Paper Gold
+else:
+    GRADE = open(os.path.join(SKILL, "assets/ember-noir.filter")).read().strip()
+    INK = (38, 32, 32, 255)   # near-black warm ink on the crimson palette's paper
 
 
 def slug_of(name):
@@ -54,9 +62,26 @@ def _spans(slug):
 
 
 class TdEdit(Edit):
-    TALK_TARGET = (0.15, 0.32)   # under 30% talking head
+    TALK_TARGET = (0.30, 0.40) if TEACHINGS else (0.15, 0.32)   # L&T: 30-40% speaker; TD: under 30% talking head
     LOOK = {"footageGrade": "", "footageFx": {"raster": 0.14, "vignette": 0.5}, "grain": 0.2}
-    STYLE = {**Edit.STYLE, "palette": "crimson", "musicBpm": 90}
+    STYLE = {**Edit.STYLE, "palette": "teachings" if TEACHINGS else "crimson", "musicBpm": 90}
+
+    def endcard(self, secs=4.0, logo=None, reveal=60, size=0.72, raster=0.3):
+        """The td-vod intro's last board, after the last word: the Trumpet Daily wordmark in its own colours on the paper
+        sheet with the red line, brushed on slowly (`reveal` frames, about 2 s). The edit grows by `secs`; the music
+        plays on under it. Call it once, after the rest of the storyboard and before done()."""
+        d0 = round(self.e["duration"], 3)
+        logo = logo or os.path.join(SKILL, "assets/td-wordmark.png")
+        d = os.path.join(self.dir, "media", "ink"); os.makedirs(d, exist_ok=True)
+        im = Image.open(logo).convert("RGBA")           # transparent ground (a white one also works: it is multiplied)
+        im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
+        im.save(os.path.join(d, "td-logo.png"))
+        self.e["duration"] = round(d0 + secs, 3)
+        *_, board = self.kit()
+        board([(d0, lambda a, b: self.obj("media/ink/td-logo.png", a, b, "rise", None, ink=True, size=size))], d0 + secs)
+        self.e["cutaways"][-1].update(reveal=reveal, centerY=0.54)   # centred in the frame (0.54: the scene lifts it a little)
+        self.e.setdefault("rasterSpans", []).append({"start": d0, "end": round(d0 + secs, 3), "amount": raster})   # scanlines over the board
+        return d0
 
     def clip(self, src, a, b, **kw):
         """A b-roll cut-away (BrollCutaway in the engine): focus, rate, zoom, fit, push, badge, shots."""
@@ -121,6 +146,8 @@ class TdEdit(Edit):
 
 def start(slug):
     x = TdEdit(os.path.join(EDITS, slug, "edl.json")); x.slug = slug
+    if x.e.get("width", 1080) > x.e.get("height", 1920):   # 16:9 td-vod intro: much lighter vignette and bottom fade (Lucas, 2026-12-08)
+        x.LOOK = {**TdEdit.LOOK, "footageFx": {"raster": 0.14, "vignette": 0.12}, "footageFade": 0.6}
     x.widen_clipped_cuts()
     clamp_boxed_track(x, slug)
     return x
@@ -201,7 +228,7 @@ def done(x, slug, track=None, flash_into_broll=False):
 
 
 def ink(slug, **named):
-    """Drawings (black ink on white) -> transparent PNGs in the edit's media/ink, inked warm near-black."""
+    """Drawings (black ink on white) -> transparent PNGs in the edit's media/ink, inked warm near-black (Deep Blue in the teachings look)."""
     d = os.path.join(EDITS, slug, "media", "ink"); os.makedirs(d, exist_ok=True)
     for name, f in named.items():
         g = ImageOps.autocontrast(Image.open(f).convert("L"), cutoff=1)

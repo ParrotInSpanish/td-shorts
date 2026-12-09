@@ -143,17 +143,18 @@ if [ $NO_SOUND -eq 0 ] && [ -x "$EARSHOT_PY" ]; then
   echo "▸ [4a] sound design (earshot launch kit) + mix"
   "$EARSHOT_PY" -I "$SKILL/scripts/sound.py" "$DIR" ${SOUND_ARGS[@]+"${SOUND_ARGS[@]}"}
 elif [ $NO_SOUND -eq 0 ]; then
-  echo "  (earshot not installed: using the built-in synth SFX)"
+  echo "▸ [4a] music mix (earshot not installed: built-in synth SFX on top)"
+  python3 "$SKILL/scripts/sound.py" "$DIR" --no-sfx ${SOUND_ARGS[@]+"${SOUND_ARGS[@]}"} || echo "  ! music mix failed: no music bed in this render" >&2
 fi
 if [ $NO_SOUND -eq 1 ] && [ -f "$DIR/edl.json" ]; then
   python3 -I -c 'import json,sys; p=sys.argv[1]; e=json.load(open(p)); e.pop("audioMix",None); e.pop("voiceTrack",None); json.dump(e,open(p,"w"),indent=1)' "$DIR/edl.json"
 fi
 
 echo "▸ [4d] audio cut check (no word cut off, no skip at a zoom change)"
-python3 -I "$SKILL/scripts/cutcheck.py" "$DIR" | head -1 || true
+python3 "$SKILL/scripts/cutcheck.py" "$DIR" | head -1 || true
 
 echo "▸ [4c] text cut-off check"
-python3 -I "$SKILL/scripts/textcheck.py" "$DIR" || echo "  ! textcheck found text or drawings cut off (see above): fix the storyboard and render again" >&2
+python3 "$SKILL/scripts/textcheck.py" "$DIR" || echo "  ! textcheck found text or drawings cut off (see above): fix the storyboard and render again" >&2
 
 echo "▸ [4/4] rendering → $OUT"
 cd "$ENGINE"

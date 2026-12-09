@@ -317,9 +317,9 @@ export const ObjectCut: React.FC<{c: ObjectCutaway & {thread?: ThreadSpec}; grou
   const kinB = isKinetic() && onBoard;
   const size = W * (c.size ?? (kinB ? 0.76 : 0.66));
   // on a board the picture stands on the line, like a scene on the road, with its key phrase just above it
-  const top = kinB ? H * 0.79 - size : H * (c.word ? 0.36 : 0.26);   // just above the upper lane of a forked line
+  const top = c.centerY !== undefined ? H * c.centerY - size / 2 : kinB ? H * 0.79 - size : H * (c.word ? 0.36 : 0.26);   // just above the upper lane of a forked line
   // the ink is brushed onto the paper as the camera arrives
-  const brush = onBoard && c.blend === 'multiply' ? inkMask((frame - 30) / 26) : {};
+  const brush = onBoard && c.blend === 'multiply' ? inkMask((frame - 30) / (c.reveal ?? 26)) : {};
   const g = activeGroup(groups, (startF + frame) / fps);
   const kin = isKinetic(); // one big word-for-word caption instead of a title and a small caption line
   const halftone = c.halftone

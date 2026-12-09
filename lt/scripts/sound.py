@@ -332,6 +332,7 @@ def main():
     (d / "sound.json").write_text(json.dumps({"placed": placed, "music": music_p.is_file() and not a.no_music,
                                                "duck_db": a.duck_db, "sfx_db": a.sfx_db, "music_db": a.music_db}, indent=1))
     edl["audioMix"] = "fxmix.wav"
+    edl["audioMixMusicOnly"] = bool(a.no_sfx)  # no earshot effects in the mix: the engine's own synth SFX still play
     shutil.copy(voice_p, d / "voice.wav"); edl["voiceTrack"] = "voice.wav"
     (d / "edl.json").write_text(json.dumps(edl, indent=1))
     roles = {}
