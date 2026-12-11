@@ -5,5 +5,5 @@ __pycache__/
 node_modules/
 lt/engine/public/edits/*
 !lt/engine/public/edits/.gitkeep
-lt/engine/public/sfx/
+lt/engine/public/sfx/earshot-launch/
 lt/scripts/faces
