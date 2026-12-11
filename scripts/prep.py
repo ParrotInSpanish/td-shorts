@@ -71,7 +71,8 @@ def prep(name):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", fc, "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-c:a", "copy", dst], check=True)
     for ext in (".hook.json", ".joins.json"):
         if os.path.exists(src[:-4] + ext): subprocess.run(["cp", src[:-4] + ext, dst[:-4] + ext], check=True)
-    r = subprocess.run([os.path.join(LT, "scripts/lifeandteachings.sh"), dst, "--plan-only", "--palette", LOOK_NAME, "--no-music", "--aspect", a.aspect], capture_output=True, text=True)
+    r = subprocess.run([os.path.join(SKILL, "lt/scripts/lifeandteachings.sh"), dst, "--plan-only", "--palette", LOOK_NAME, "--no-music", "--aspect", a.aspect], capture_output=True, text=True,
+                       env={**os.environ, "LT_ENGINE": os.path.join(LT, "engine")})
     print(name, "|", [l for l in r.stdout.splitlines() if l.startswith(("edl:", "facetrack:"))], r.stderr[-300:] if r.returncode else "")
     slug = slug_of(name); E = os.path.join(EDITS, slug)
     if not os.path.exists(E + "/edl.json"): sys.exit(f"prep failed for {name}: no edl.json in {E}\n{r.stdout[-600:]}\n{r.stderr[-600:]}")

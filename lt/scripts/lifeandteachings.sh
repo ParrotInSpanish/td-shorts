@@ -18,8 +18,7 @@
 set -euo pipefail
 
 SKILL="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ENGINE="$SKILL/engine"
-MODEL="${DOPE_WHISPER_MODEL:-small}"
+ENGINE="${LT_ENGINE:-$SKILL/engine}"   # td-shorts prep.py passes a LifeAndTeachings engine here when the bundled one has no packages
 
 [ $# -ge 1 ] || { sed -n '2,10p' "$0"; exit 1; }
 IN="$1"; shift
@@ -93,12 +92,13 @@ if [ $RENDER_ONLY -eq 0 ]; then
   fi
 
   if [ ! -f "$DIR/transcript.json" ] || [ "$DIR/video.mp4" -nt "$DIR/transcript.json" ]; then
-    echo "▸ [2/4] transcribing with whisper ($MODEL, word timestamps)…"
+    command -v parakeet-mlx >/dev/null || { echo "parakeet-mlx is required: python3 -m pip install parakeet-mlx" >&2; exit 1; }
+    echo "▸ [2/4] transcribing with Parakeet (word timestamps)…"
     TMP="$(mktemp -d)"
     ffmpeg -v error -y -i "$DIR/video.mp4" -vn -ac 1 -ar 16000 "$TMP/audio.wav"
-    whisper "$TMP/audio.wav" --model "$MODEL" --word_timestamps True --output_format json --output_dir "$TMP" --fp16 False --verbose False >/dev/null 2>&1
-    mv "$TMP/audio.json" "$DIR/transcript.json"; rm -rf "$TMP"
-    rm -f "$DIR/transcript.whisper.json"   # retime.py keeps its own copy of the fresh whisper output
+    parakeet-mlx "$TMP/audio.wav" --model mlx-community/parakeet-tdt-0.6b-v3 --output-format json --output-dir "$TMP" >/dev/null 2>&1
+    python3 -I "$SKILL/scripts/pk2whisper.py" "$TMP/audio.json" "$DIR/transcript.json" >/dev/null; rm -rf "$TMP"
+    rm -f "$DIR/transcript.whisper.json"   # retime.py keeps its own copy of the fresh transcript (the file name is historical)
   else
     echo "▸ [2/4] transcript cached"
   fi

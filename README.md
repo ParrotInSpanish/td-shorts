@@ -34,8 +34,7 @@ git -C ~/.claude/skills/td-shorts pull
 
 The repo carries its own Remotion engine and helper scripts (`lt/`), so no other skill has to be installed. `setup.sh` checks for the rest:
 
-- macOS with the Xcode command line tools (`swiftc`, for face tracking), `ffmpeg` / `ffprobe`, Node 18 or newer, Python 3 with `numpy`, `Pillow` and `soundfile`, and the `whisper` command (`pip install openai-whisper`).
-- Optional: `parakeet-mlx` for the whole-episode transcript (about 2 minutes for an hour; whisper is used without it).
+- macOS with the Xcode command line tools (`swiftc`, for face tracking), `ffmpeg` / `ffprobe`, Node 18 or newer, Python 3 with `numpy`, `Pillow` and `soundfile`, and `parakeet-mlx` (`pip install parakeet-mlx`, Apple Silicon) for every transcript: the whole episode (about 2 minutes for an hour) and each clip.
 - **Drawings**: the Flow MCP if it is connected (free). Without it, a Gemini API key saved by you as one line `GEMINI_API_KEY=...` in `~/.config/td-shorts/.env` (about $0.035 a drawing, capped at $1 a run). The key is never stored in this repo.
 - **Music**: the OBSIDIAN album in `~/.config/td-shorts/music`. It is licensed, so it is not in this repo: see [MUSIC.md](MUSIC.md).
 - **Fonts**: Tablet Gothic Narrow and Abril Text, activated in Adobe Fonts. Without them the engine falls back to Inter Tight and Instrument Serif, and the look changes.

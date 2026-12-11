@@ -10,8 +10,7 @@ echo "td-shorts setup ($HERE)"
 for t in ffmpeg ffprobe node npm python3; do command -v $t >/dev/null && ok "$t" || no "$t" "brew install ${t/ffprobe/ffmpeg}"; done
 command -v node >/dev/null && { [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 18 ] && ok "node 18 or newer" || no "node 18 or newer" "brew upgrade node"; }
 for m in numpy PIL soundfile; do python3 -c "import $m" 2>/dev/null && ok "python: $m" || no "python: $m" "python3 -m pip install ${m/PIL/Pillow}"; done
-command -v whisper >/dev/null && ok "whisper (per-clip transcript)" || no "whisper" "python3 -m pip install openai-whisper"
-command -v parakeet-mlx >/dev/null && ok "parakeet-mlx (whole-episode transcript)" || opt "parakeet-mlx not found" "whisper is used instead (slower); to add it: python3 -m pip install parakeet-mlx (Apple Silicon)"
+command -v parakeet-mlx >/dev/null && ok "parakeet-mlx (episode and per-clip transcripts)" || no "parakeet-mlx (all transcripts)" "python3 -m pip install parakeet-mlx (Apple Silicon)"
 command -v swiftc >/dev/null && ok "swiftc (face tracking)" || no "swiftc (the vertical crop follows the host's face)" "xcode-select --install"
 if [ -d "$HERE/lt/engine/node_modules/remotion" ]; then ok "engine packages (bundled engine)"
 elif [ -z "$TD_SHORTS_FORCE_BUNDLED" ] && [ -d "$HOME/.claude/skills/LifeAndTeachings/engine/node_modules/remotion" ]; then ok "engine: using the LifeAndTeachings skill's installed engine"

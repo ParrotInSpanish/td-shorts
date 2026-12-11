@@ -9,7 +9,7 @@ Vertical clips from a Trumpet Daily episode in the look set on the GTA 6 campaig
 episodes ("In Jensen We Trust", 2026-11-24). Everything the skill needs is in this folder:
 
 - `scripts/setup.sh`: one-time check and install on a new Mac (`--check` only reports)
-- `scripts/transcribe.sh`: whole-episode transcript (Parakeet, whisper as fallback)
+- `scripts/transcribe.sh`: whole-episode transcript (Parakeet, required)
 - `scripts/prep.py`: per clip: hide the lower third, fit boxed layouts, plan, face track, bake the grade
 - `scripts/td_common.py`: `start()`, `done()`, `inks()`, `footage_window()`, `x.wide()`, `x.credit()`, `x.logo()`, music
 - `scripts/draw.py`: brush-ink drawings with the Gemini API (only where the Flow MCP is not connected)
@@ -40,7 +40,7 @@ First use on a Mac: `bash ~/.claude/skills/td-shorts/scripts/setup.sh`, then fix
 6. **Other outlets' footage and audio:** keep it to half or less of its stretch and keep a source credit on screen the
    whole time it plays (`x.credit("Source: Fox News", a, b)`). "Too much other report, not enough us."
 7. **Captions:** fix what the transcriber misheard before storyboarding. Capitalize Earth. Parakeet writes "Wong" for
-   Huang and "Zhi" for Xi; whisper splits hyphenated words ("eye -popping"): join them with `x.fix`.
+   Huang and "Zhi" for Xi; split hyphenated words ("eye -popping"): join them with `x.fix`.
 8. **Change only the clips the user names.** A note on one clip is not a note on the others: offer, don't apply.
 9. **One pilot clip first** on a new episode or a new kind of b-roll, then the rest. Stills before renders; render
    only when the user says so.
@@ -203,9 +203,8 @@ reactions, badge numbers, credits, no sexualized content.
 
 ## Gotchas
 
-- Whisper (used inside prep for the per-clip transcript) mishears names and invents "Thank you for watching" over a
-  quiet tail: read every caption before storyboarding.
-- Whisper on a news montage with music under speech crams word timings together: `x.retime`.
+- Parakeet (used inside prep for the per-clip transcript too) mishears names: read every caption before storyboarding.
+- The transcript on a news montage with music under speech crams word timings together: `x.retime`.
 - A key word shown over a drawing must fit the drawing.
 - Two sessions on the same episode: each keeps its own `WORK`; `prep.py` re-reads `layout.json` right before writing.
 - The face tracker can fail silently: `prep.py` warns when the edl has no `faceTrack`.
