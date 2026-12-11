@@ -20,7 +20,7 @@ else echo "  installing the engine's packages (a few minutes)…"; (cd "$HERE/lt
 fi
 mkdir -p ~/.config/td-shorts && chmod 700 ~/.config/td-shorts
 if [ -n "$GEMINI_API_KEY" ] || grep -q '^GEMINI_API_KEY=.' ~/.config/td-shorts/.env 2>/dev/null || grep -q '^GEMINI_API_KEY=.' ~/.config/kod-vods/.env 2>/dev/null; then ok "Gemini API key (drawings without the Flow MCP)"
-else opt "no Gemini API key" 'only needed for drawings when the Flow MCP is not connected (about $0.035 each, capped at $1 a run): read -s "k?Gemini API key: " && echo "GEMINI_API_KEY=$k" > ~/.config/td-shorts/.env && chmod 600 ~/.config/td-shorts/.env'; fi
+else opt "no Gemini API key" 'only needed for drawings when neither the Flow nor the Higgsfield MCP is connected (about $0.035 each, capped at $1 a run): read -s "k?Gemini API key: " && echo "GEMINI_API_KEY=$k" > ~/.config/td-shorts/.env && chmod 600 ~/.config/td-shorts/.env'; fi
 MDIR="${TD_SHORTS_MUSIC:-$HOME/.config/td-shorts/music}"; [ -d "$MDIR" ] || MDIR="$HOME/Downloads/EN113_OBSIDIAN _ Trailer Tension (All main versions)"
 NM=$(ls "$MDIR" 2>/dev/null | grep -ciE '\.(mp3|wav|m4a|aiff?|flac)$')
 if [ "$NM" -gt 0 ]; then ok "music folder ($NM tracks in $MDIR)"

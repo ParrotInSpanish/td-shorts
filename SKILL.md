@@ -12,7 +12,7 @@ episodes ("In Jensen We Trust", 2026-11-24). Everything the skill needs is in th
 - `scripts/transcribe.sh`: whole-episode transcript (Parakeet, required)
 - `scripts/prep.py`: per clip: hide the lower third, fit boxed layouts, plan, face track, bake the grade
 - `scripts/td_common.py`: `start()`, `done()`, `inks()`, `footage_window()`, `x.wide()`, `x.credit()`, `x.logo()`, music
-- `scripts/draw.py`: brush-ink drawings with the Gemini API (only where the Flow MCP is not connected)
+- `scripts/draw.py`: brush-ink drawings with the Gemini API (only where neither the Flow nor the Higgsfield MCP is connected)
 - `scripts/mkstills.py`: check stills and a contact sheet per clip
 - `scripts/render.sh`: mix, checks and render to `WORK/final/`
 - `lt/`: the bundled Remotion engine and its helper scripts (`cut_clips.py`, `edl_tools.py`, `lifeandteachings.sh`, checks)
@@ -92,7 +92,14 @@ First use on a Mac: `bash ~/.claude/skills/td-shorts/scripts/setup.sh`, then fix
      `assets/ink-style.jpeg` as the style reference and the text of `assets/ink-style.txt` appended to every prompt.
      Download the results and write `WORK/ink-map.json` (`{"name": "/path/to/file.jpeg"}`). If the agent's collecting
      step fails, fetch the images by title with `flow_download`.
-   - Without it: write `WORK/drawings.json` (`[{"name": "empty_chair", "prompt": "..."}]`) and run
+   - With the Higgsfield MCP connected and no Flow (about 1 credit a drawing): upload `assets/ink-style.jpeg` once
+     (`media_upload`, curl PUT to its `upload_url`, `media_confirm` type image) and keep its media id. Then
+     `generate_image_batch` with one item per drawing: model `auto` (GPT Image 2.6), aspect `1:1`, resolution `1k`,
+     quality `medium`, `medias: [{"value": "<style id>", "role": "image_references"}]`, and the prompt = the subject
+     plus the text of `assets/ink-style.txt`. Wait with `jobs_wait`, then curl each result URL to
+     `WORK/drawings/<name>.png` (`inks()` finds them there). Say the credit total before a batch of more than ten.
+     Never pass a photo of a person as the reference.
+   - With neither: write `WORK/drawings.json` (`[{"name": "empty_chair", "prompt": "..."}]`) and run
      `python3 -I ~/.claude/skills/td-shorts/scripts/draw.py "<WORK>/drawings.json"` (Gemini API, about $0.035 a
      drawing, hard cap $1 per run folder; it needs the user's key, see setup).
    Look at every drawing: on style, whole limbs, nothing cross-like, nothing grotesque. Names use underscores in
